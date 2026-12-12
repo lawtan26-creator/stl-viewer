@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STL Viewer</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1a1d23; color: #d7dbe0;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; overflow: hidden; }
+  #scene { position: fixed; inset: 0; }
+  #hud { position: fixed; top: 12px; left: 12px; background: rgba(20,22,28,.82);
+    border: 1px solid #333a45; border-radius: 10px; padding: 12px 14px; max-width: 320px; }
+  #hud h1 { font-size: 15px; margin: 0 0 6px; font-weight: 600; }
+  #info { font-size: 12px; line-height: 1.5; white-space: pre-wrap; color: #aab2bd; }
+  #hud .row { margin-top: 8px; display: flex; gap: 8px; align-items: center; }
+  button, label.btn { background: #2f6fed; color: #fff; border: 0; border-radius: 6px;
+    padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  button.ghost { background: #2a2f38; }
+  input[type=file] { display: none; }
+  #drop { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(47,111,237,.18); border: 3px dashed #2f6fed; font-size: 20px; z-index: 10; }
+  #err { color: #ff7b72; font-size: 12px; margin-top: 6px; display: none; }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div id="hud">
+  <h1>STL Viewer</h1>
+  <div id="info">Loading…</div>
+  <div class="row">
+    <label class="btn" for="file">Open .stl</label>
+    <input id="file" type="file" accept=".stl,.STL">
+    <button class="ghost" id="reload">Reload default</button>
+  </div>
+  <div id="err"></div>
+</div>
+<div id="drop">Drop an .stl file</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const DEFAULT_URL = './Round-backing-plate-no-lip.STL';
+const container = document.getElementById('scene');
+const info = document.getElementById('info');
+const errBox = document.getElementById('err');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(innerWidth, innerHeight);
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1a1d23);
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 5000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x39404d, 1.15));
+const dir = new THREE.DirectionalLight(0xffffff, 1.4);
+dir.position.set(1, 1.5, 2);
+scene.add(dir);
+
+const grid = new THREE.GridHelper(300, 30, 0x3a4250, 0x272c36);
+scene.add(grid);
+
+const loader = new STLLoader();
+const material = new THREE.MeshStandardMaterial({ color: 0x8fb4ff, roughness: 0.55, metalness: 0.05 });
+let mesh = null;
+
+function showError(msg) { errBox.style.display = 'block'; errBox.textContent = msg; }
+function clearError() { errBox.style.display = 'none'; errBox.textContent = ''; }
+
+function showGeometry(geometry, name) {
+  clearError();
+  if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); }
+  geometry.computeBoundingBox();
+  const bb = geometry.boundingBox;
+  const size = new THREE.Vector3(); bb.getSize(size);
+  const center = new THREE.Vector3(); bb.getCenter(center);
+  geometry.translate(-center.x, -center.y, -bb.min.z);
+  mesh = new THREE.Mesh(geometry, material);
+  scene.add(mesh);
+  grid.position.z = 0;
+  const tris = (geometry.attributes.position ? geometry.attributes.position.count : 0) / 3;
+  info.textContent = name + '\n' +
+    'Size: ' + size.x.toFixed(1) + ' × ' + size.y.toFixed(1) + ' × ' + size.z.toFixed(1) + ' mm\n' +
+    'Triangles: ' + Math.round(tris).toLocaleString();
+  const r = Math.max(size.x, size.y, size.z);
+  camera.position.set(r * 0.9, -r * 1.1, r * 0.9);
+  controls.target.set(0, 0, size.z / 2);
+  camera.near = r / 100; camera.far = r * 20; camera.updateProjectionMatrix();
+  controls.update();
+}
+
+function loadDefault() {
+  info.textContent = 'Loading…';
+  loader.load(DEFAULT_URL, g => showGeometry(g, 'Round-backing-plate-no-lip.STL'),
+    undefined, () => { info.textContent = 'No model loaded.'; showError('Could not load the default STL. Open one manually.'); });
+}
+
+function loadFile(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try { showGeometry(loader.parse(reader.result), file.name); }
+    catch (e) { showError('Could not parse that file as STL.'); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+document.getElementById('file').addEventListener('change', e => {
+  if (e.target.files[0]) loadFile(e.target.files[0]);
+});
+document.getElementById('reload').addEventListener('click', loadDefault);
+
+const drop = document.getElementById('drop');
+addEventListener('dragover', e => { e.preventDefault(); drop.style.display = 'flex'; });
+addEventListener('dragleave', e => { if (e.target === document.body || e.clientX <= 0 || e.clientY <= 0) drop.style.display = 'none'; });
+addEventListener('drop', e => {
+  e.preventDefault(); drop.style.display = 'none';
+  const f = e.dataTransfer.files[0];
+  if (f) loadFile(f);
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+loadDefault();
+</script>
+</body>
+</html>
