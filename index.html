@@ -70,15 +70,17 @@ const grid=new THREE.GridHelper(2.7,24,0xc7cad0,0xe3e5e9);grid.rotation.x=Math.P
 let mesh, loadId=0;
 function draw(){renderer.render(scene,camera);}
 orbit.addEventListener('change',draw);
+const fit=a=>Math.max(3.55,3.72/Math.min(1,a));
 function resize(){
   const {width:w,height:h}=$('scene').getBoundingClientRect();if(!w||!h)return;
-  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);draw();
+  const prev=camera.aspect, next=w/h;
+  if(mesh&&prev!==next){const v=camera.position.clone().sub(orbit.target);v.multiplyScalar(fit(next)/fit(prev));camera.position.copy(orbit.target).add(v);orbit.update();}
+  camera.aspect=next;camera.updateProjectionMatrix();renderer.setSize(w,h,false);draw();
 }
 new ResizeObserver(resize).observe($('scene'));
 function preset(){
   const theta=THREE.MathUtils.degToRad(42), phi=THREE.MathUtils.degToRad(52);
-  const aspect=Math.min(1,camera.aspect);
-  const radius=Math.max(3.35,3.30/aspect);
+  const radius=fit(camera.aspect);
   orbit.target.set(0,0,0);
   camera.position.set(radius*Math.sin(phi)*Math.cos(theta),-radius*Math.sin(phi)*Math.sin(theta),radius*Math.cos(phi));
   orbit.update();draw();
