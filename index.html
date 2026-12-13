@@ -1,142 +1,142 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>STL Viewer</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #1a1d23; color: #d7dbe0;
-    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; overflow: hidden; }
-  #scene { position: fixed; inset: 0; }
-  #hud { position: fixed; top: 12px; left: 12px; background: rgba(20,22,28,.82);
-    border: 1px solid #333a45; border-radius: 10px; padding: 12px 14px; max-width: 320px; }
-  #hud h1 { font-size: 15px; margin: 0 0 6px; font-weight: 600; }
-  #info { font-size: 12px; line-height: 1.5; white-space: pre-wrap; color: #aab2bd; }
-  #hud .row { margin-top: 8px; display: flex; gap: 8px; align-items: center; }
-  button, label.btn { background: #2f6fed; color: #fff; border: 0; border-radius: 6px;
-    padding: 6px 12px; font-size: 13px; cursor: pointer; }
-  button.ghost { background: #2a2f38; }
-  input[type=file] { display: none; }
-  #drop { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-    background: rgba(47,111,237,.18); border: 3px dashed #2f6fed; font-size: 20px; z-index: 10; }
-  #err { color: #ff7b72; font-size: 12px; margin-top: 6px; display: none; }
+:root{font:15px/1.45 system-ui,sans-serif;color:#24272d;background:#fff;--line:#dfe2e7;--accent:#b34116;--tint:#fff0e9}
+*{box-sizing:border-box}body{margin:0}.shell{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}header,footer{padding:12px clamp(12px,3vw,32px);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}header{border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);color:#575c66;gap:8px;font-size:13px}.title{margin:0;font-size:20px;font-weight:700;letter-spacing:-.03em}.eyebrow{display:block;color:#626771;font-size:11px;text-transform:uppercase;letter-spacing:.11em;font-weight:700}.actions{display:flex;gap:7px;flex-wrap:wrap}button,.file{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:inherit;font:inherit;font-weight:600;cursor:pointer}button:hover,.file:hover{background:#f4f5f7}button:focus-visible,.file:focus-within,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.file{position:relative;display:inline-flex;align-items:center;background:var(--tint);color:#96350f;border-color:#f5d6c7}.file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+main{flex:1;min-height:340px;position:relative;isolation:isolate;overflow:hidden;background:#fcfcfd}#scene{position:absolute;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}canvas:focus-visible{outline-offset:-5px}.tools{position:absolute;top:18px;left:clamp(12px,3vw,32px);display:grid;grid-template-columns:repeat(3,44px);gap:3px;z-index:2}.tools button{padding:0;font-size:18px;line-height:1}.tools .reset{grid-column:1/4;font-size:13px}.tools .grid{grid-column:1/4;font-size:13px}.tools .grid[aria-pressed=true]{background:#f1f3f6}.tools button:nth-child(1){grid-column:2}.tools button:nth-child(2){grid-column:1}.tools button:nth-child(5){grid-column:2}.meta{min-width:0;overflow-wrap:anywhere}#name{font-weight:700;color:#272b31;font-size:14px}#info{font-variant-numeric:tabular-nums}.help{margin:0}.message{position:absolute;z-index:3;bottom:12px;left:12px;right:12px;margin:0 auto;width:fit-content;max-width:calc(100% - 24px);padding:8px 12px;background:#fff;border:1px solid #f0c6b9;border-radius:8px;color:#8d2d12;font-size:13px}.drop{position:absolute;inset:8px;z-index:4;display:grid;place-items:center;background:#fff0e9e8;border:2px dashed var(--accent);border-radius:12px;font-weight:700;pointer-events:none}[hidden]{display:none!important}
+@media(max-width:520px){header{padding-block:8px;gap:8px}main{min-height:365px}.tools{top:9px;left:9px;right:9px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.tools button{width:44px;flex:0 0 44px}.tools .reset,.tools .grid{width:auto;flex:0 0 auto;padding:0 10px}.tools button[data-tilt=up]{order:2}.tools button[data-tilt=down]{order:3}.tools button[data-turn=left]{order:1}.tools button[data-turn=right]{order:4}.tools button[data-zoom=in]{order:6}.tools button[data-zoom=out]{order:5}.tools .reset{order:7}.tools .grid{order:8}footer{padding-block:8px}}@media(max-height:480px) and (orientation:landscape){main{min-height:300px}}
 </style>
 </head>
 <body>
-<div id="scene"></div>
-<div id="hud">
-  <h1>STL Viewer</h1>
-  <div id="info">Loading…</div>
-  <div class="row">
-    <label class="btn" for="file">Open .stl</label>
-    <input id="file" type="file" accept=".stl,.STL">
-    <button class="ghost" id="reload">Reload default</button>
-  </div>
-  <div id="err"></div>
+<div class="shell">
+  <header>
+    <div><span class="eyebrow">3D preview</span><h1 class="title">STL Viewer</h1></div>
+    <div class="actions"><label class="file">Open STL<input id="file" type="file" accept=".stl" aria-label="Open STL file"></label><button id="sample" type="button">Reload sample</button></div>
+  </header>
+  <main aria-label="3D model preview">
+    <div id="scene"></div>
+    <div class="tools" aria-label="Model view controls" role="group">
+      <button type="button" data-tilt="up" title="Tilt up" aria-label="Tilt up">↑</button>
+      <button type="button" data-turn="left" title="Turn left" aria-label="Turn left">←</button>
+      <button type="button" data-zoom="in" title="Zoom in" aria-label="Zoom in">+</button>
+      <button type="button" data-turn="right" title="Turn right" aria-label="Turn right">→</button>
+      <button type="button" data-tilt="down" title="Tilt down" aria-label="Tilt down">↓</button>
+      <button type="button" data-zoom="out" title="Zoom out" aria-label="Zoom out">−</button>
+      <button class="reset" id="reset" type="button">Reset view</button>
+      <button class="grid" id="grid" type="button" aria-pressed="false">Grid</button>
+    </div>
+    <p id="err" class="message" role="status" hidden></p>
+    <div id="drop" class="drop" hidden>Drop an STL file to open it</div>
+  </main>
+  <footer>
+    <div class="meta" role="status"><div id="name">Loading sample…</div><div id="info"></div></div>
+    <p id="help" class="help">Drag to rotate · Scroll or pinch to zoom · Arrow keys to turn</p>
+  </footer>
 </div>
-<div id="drop">Drop an .stl file</div>
-
 <script type="importmap">
-{ "imports": {
-  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-} }
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
 </script>
 <script type="module">
-import * as THREE from 'three';
-import { STLLoader } from 'three/addons/loaders/STLLoader.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-
-const DEFAULT_URL = './Round-backing-plate-no-lip.STL';
-const container = document.getElementById('scene');
-const info = document.getElementById('info');
-const errBox = document.getElementById('err');
-
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(window.devicePixelRatio);
-renderer.setSize(innerWidth, innerHeight);
-container.appendChild(renderer.domElement);
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x1a1d23);
-const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 5000);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-
-scene.add(new THREE.HemisphereLight(0xffffff, 0x39404d, 1.15));
-const dir = new THREE.DirectionalLight(0xffffff, 1.4);
-dir.position.set(1, 1.5, 2);
-scene.add(dir);
-
-const grid = new THREE.GridHelper(300, 30, 0x3a4250, 0x272c36);
-scene.add(grid);
-
+const $ = id => document.getElementById(id);
+const fail = text => { $('err').textContent=text; $('err').hidden=false; };
+try {
+const [THREE,{STLLoader},{OrbitControls}] = await Promise.all([
+  import('three'),import('three/addons/loaders/STLLoader.js'),import('three/addons/controls/OrbitControls.js')
+]);
 const loader = new STLLoader();
-const material = new THREE.MeshStandardMaterial({ color: 0x8fb4ff, roughness: 0.55, metalness: 0.05 });
-let mesh = null;
-
-function showError(msg) { errBox.style.display = 'block'; errBox.textContent = msg; }
-function clearError() { errBox.style.display = 'none'; errBox.textContent = ''; }
-
-function showGeometry(geometry, name) {
-  clearError();
-  if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); }
-  geometry.computeBoundingBox();
-  const bb = geometry.boundingBox;
-  const size = new THREE.Vector3(); bb.getSize(size);
-  const center = new THREE.Vector3(); bb.getCenter(center);
-  geometry.translate(-center.x, -center.y, -bb.min.z);
-  mesh = new THREE.Mesh(geometry, material);
-  scene.add(mesh);
-  grid.position.z = 0;
-  const tris = (geometry.attributes.position ? geometry.attributes.position.count : 0) / 3;
-  info.textContent = name + '\n' +
-    'Size: ' + size.x.toFixed(1) + ' × ' + size.y.toFixed(1) + ' × ' + size.z.toFixed(1) + ' mm\n' +
-    'Triangles: ' + Math.round(tris).toLocaleString();
-  const r = Math.max(size.x, size.y, size.z);
-  camera.position.set(r * 0.9, -r * 1.1, r * 0.9);
-  controls.target.set(0, 0, size.z / 2);
-  camera.near = r / 100; camera.far = r * 20; camera.updateProjectionMatrix();
-  controls.update();
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+renderer.setClearColor(0xfcfcfd);
+const canvas=renderer.domElement;
+canvas.tabIndex=0;
+canvas.setAttribute('aria-label','Rotatable 3D model');
+canvas.setAttribute('aria-describedby','help');
+$('scene').appendChild(canvas);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(39,1,.01,1000);
+camera.up.set(0,0,1);
+const orbit = new OrbitControls(camera,canvas);
+orbit.enableDamping=false;
+scene.add(new THREE.HemisphereLight(0xfffaf4,0x80766c,2.0));
+const key=new THREE.DirectionalLight(0xfff4e8,2.8);key.position.set(-3,-5,8);scene.add(key);
+const fill=new THREE.DirectionalLight(0xffffff,.75);fill.position.set(4,3,1);scene.add(fill);
+const material=new THREE.MeshStandardMaterial({color:0xe96224,roughness:.67,metalness:0});
+const grid=new THREE.GridHelper(2.7,24,0xc7cad0,0xe3e5e9);grid.rotation.x=Math.PI/2;grid.visible=false;scene.add(grid);
+let mesh, loadId=0;
+function draw(){renderer.render(scene,camera);}
+orbit.addEventListener('change',draw);
+function resize(){
+  const {width:w,height:h}=$('scene').getBoundingClientRect();if(!w||!h)return;
+  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);draw();
 }
-
-function loadDefault() {
-  info.textContent = 'Loading…';
-  loader.load(DEFAULT_URL, g => showGeometry(g, 'Round-backing-plate-no-lip.STL'),
-    undefined, () => { info.textContent = 'No model loaded.'; showError('Could not load the default STL. Open one manually.'); });
+new ResizeObserver(resize).observe($('scene'));
+function preset(){
+  const theta=THREE.MathUtils.degToRad(42), phi=THREE.MathUtils.degToRad(52);
+  const aspect=Math.min(1,camera.aspect);
+  const radius=Math.max(3.35,3.30/aspect);
+  orbit.target.set(0,0,0);
+  camera.position.set(radius*Math.sin(phi)*Math.cos(theta),-radius*Math.sin(phi)*Math.sin(theta),radius*Math.cos(phi));
+  orbit.update();draw();
 }
-
-function loadFile(file) {
-  const reader = new FileReader();
-  reader.onload = () => {
-    try { showGeometry(loader.parse(reader.result), file.name); }
-    catch (e) { showError('Could not parse that file as STL.'); }
-  };
-  reader.readAsArrayBuffer(file);
+function step(turn,tilt,zoom){
+  if(!mesh)return;
+  const v=camera.position.clone().sub(orbit.target), r=v.length();
+  const az=Math.atan2(v.y,v.x)+turn, el=THREE.MathUtils.clamp(Math.asin(v.z/r)+tilt,-1.52,1.52);
+  const d=THREE.MathUtils.clamp(r*zoom,orbit.minDistance,orbit.maxDistance);
+  camera.position.set(d*Math.cos(el)*Math.cos(az),d*Math.cos(el)*Math.sin(az),d*Math.sin(el)).add(orbit.target);
+  orbit.update();draw();
 }
-
-document.getElementById('file').addEventListener('change', e => {
-  if (e.target.files[0]) loadFile(e.target.files[0]);
+const map={up:[0,.22,1],down:[0,-.22,1],left:[-.25,0,1],right:[.25,0,1],in:[0,0,.8],out:[0,0,1.25]};
+for(const el of document.querySelectorAll('[data-tilt],[data-turn],[data-zoom]')) el.addEventListener('click',()=>step(...map[el.dataset.tilt??el.dataset.turn??el.dataset.zoom]));
+$('reset').addEventListener('click',preset);
+$('grid').addEventListener('click',()=>{grid.visible=!grid.visible;$('grid').setAttribute('aria-pressed',String(grid.visible));draw();});
+canvas.addEventListener('keydown',e=>{
+  const k={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right','+':'in','=':'in','-':'out'}[e.key];
+  if(k){e.preventDefault();step(...map[k]);}else if(e.key==='Home'){e.preventDefault();preset();}
 });
-document.getElementById('reload').addEventListener('click', loadDefault);
-
-const drop = document.getElementById('drop');
-addEventListener('dragover', e => { e.preventDefault(); drop.style.display = 'flex'; });
-addEventListener('dragleave', e => { if (e.target === document.body || e.clientX <= 0 || e.clientY <= 0) drop.style.display = 'none'; });
-addEventListener('drop', e => {
-  e.preventDefault(); drop.style.display = 'none';
-  const f = e.dataTransfer.files[0];
-  if (f) loadFile(f);
-});
-
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-});
-
-renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
-loadDefault();
+function show(geo,name){
+  const positions=geo.getAttribute('position');
+  if(!positions||positions.count<3||positions.count%3||!positions.array.every(Number.isFinite)){geo.dispose();throw Error('Invalid STL triangles');}
+  geo.computeBoundingBox();
+  const bb=geo.boundingBox,size=bb.getSize(new THREE.Vector3()),center=bb.getCenter(new THREE.Vector3());
+  const m=Math.max(size.x,size.y,size.z);
+  if(!Number.isFinite(m)||m<=0){geo.dispose();throw Error('Invalid model bounds');}
+  if(!geo.getAttribute('normal')||!geo.getAttribute('normal').array.every(Number.isFinite))geo.computeVertexNormals();
+  geo.translate(-center.x,-center.y,-center.z);geo.scale(2/m,2/m,2/m);
+  if(mesh){scene.remove(mesh);mesh.geometry.dispose();}
+  mesh=new THREE.Mesh(geo,material);scene.add(mesh);grid.position.z=-size.z/m-.002;
+  $('name').textContent=name;
+  $('info').textContent=`${[size.x,size.y,size.z].map(x=>x.toFixed(1)).join(' × ')} mm assumed · ${new Intl.NumberFormat('en').format(positions.count/3)} ${positions.count===3?'triangle':'triangles'}`;
+  $('err').hidden=true;
+  orbit.minDistance=.25;orbit.maxDistance=22;resize();preset();
+}
+async function sample(){
+  const id=++loadId;
+  try{
+    const embedded=$('embedded-model');
+    const buffer=embedded ? Uint8Array.from(atob(embedded.textContent.trim()),c=>c.charCodeAt(0)).buffer : await fetch('./Round-backing-plate-no-lip.STL').then(r=>{if(!r.ok)throw Error('Sample missing');return r.arrayBuffer();});
+    if(id===loadId)show(loader.parse(buffer),'Round-backing-plate-no-lip.STL');
+  }catch{if(id===loadId){if(!mesh)$('name').textContent='No model loaded';fail('Could not load the sample. Open an STL to continue.');}}
+}
+async function open(file){
+  if(!file)return;
+  const id=++loadId;
+  if(!/\.stl$/i.test(file.name)){fail('Choose an STL file. ZIP and 3MF are not supported.');return;}
+  try{const buffer=await file.arrayBuffer();if(id===loadId)show(loader.parse(buffer),file.name);}
+  catch{if(id===loadId){if(!mesh)$('name').textContent='No model loaded';fail('Could not read this STL. The previous model, if any, is unchanged.');}}
+}
+$('file').addEventListener('change',e=>{open(e.target.files[0]);e.target.value='';});
+$('sample').addEventListener('click',sample);
+window.addEventListener('dragover',e=>{if(!e.dataTransfer.types.includes('Files'))return;e.preventDefault();$('drop').hidden=false;});
+window.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').hidden=true;});
+window.addEventListener('drop',e=>{if(!e.dataTransfer.files.length)return;e.preventDefault();$('drop').hidden=true;open(e.dataTransfer.files[0]);});
+sample();
+}catch{$('name').textContent='3D preview unavailable';fail('Check your internet connection and use a browser with WebGL enabled, then reload.');}
 </script>
 </body>
 </html>
